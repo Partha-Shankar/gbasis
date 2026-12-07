@@ -1,5 +1,6 @@
 """Test gbasis.integrals.libcint."""
 
+import importlib.util
 import pytest
 import os
 import sys
@@ -28,6 +29,18 @@ from gbasis.parsers import make_contractions, parse_nwchem
 from gbasis.wrappers import from_iodata
 
 from utils import find_datafile
+
+
+def _libcint_bindings_found():
+    """Return whether the compiled libcint bindings can be imported, without raising."""
+    try:
+        return importlib.util.find_spec("gbasis.integrals.lib.libcint_bindings") is not None
+    except ModuleNotFoundError:
+        # gbasis/integrals/lib/ only exists when the C extension was built.
+        return False
+
+
+LIBCINT_FOUND = _libcint_bindings_found()
 
 
 TEST_BASIS_SETS = [
@@ -72,7 +85,7 @@ TEST_INTEGRALS = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("integral", TEST_INTEGRALS)
@@ -213,7 +226,7 @@ TEST_INTEGRALS_IODATA = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("fname, elements, coord_type", TEST_SYSTEMS_IODATA)
@@ -394,7 +407,7 @@ TEST_C_SHELLLOOP_INTEGRALS = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("integral", TEST_C_SHELLLOOP_INTEGRALS)
@@ -600,7 +613,7 @@ TEST_GRADIENT_INTEGRALS = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("integral", TEST_GRADIENT_INTEGRALS)
@@ -676,7 +689,7 @@ TEST_GIAO_INTEGRALS = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("integral", TEST_GIAO_INTEGRALS)
@@ -753,7 +766,7 @@ TEST_3C2E_SYSTEMS = [
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("fname, coord_type", TEST_3C2E_SYSTEMS)
@@ -795,7 +808,7 @@ def test_c_3center_2electron(fname, coord_type):
     reason="libcint not supported on Windows CI",
 )
 @pytest.mark.skipif(
-    not __import__('importlib.util', fromlist=['find_spec']).find_spec('gbasis.integrals.lib.libcint_bindings'),
+    not LIBCINT_FOUND,
     reason="The libcint shared library object was not found",
 )
 @pytest.mark.parametrize("integral", TEST_C_SHELLLOOP_INTEGRALS)
